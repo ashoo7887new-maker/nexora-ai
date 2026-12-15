@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXORA AI Chat</title>
+  <style>
+    body {
+      background: #101426;
+      color: white;
+      font-family: Arial;
+      padding: 15px;
+    }
+    h2 { color: #00d9ff; }
+    #messages {
+      height: 65vh;
+      overflow-y: auto;
+      background: #1b2238;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    input {
+      width: 70%;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    button {
+      padding: 12px;
+      background: #00d9ff;
+      border: 0;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🤖 NEXORA AI Chat</h2>
+  <div id="messages"></div>
+  <br>
+  <input id="message" placeholder="Ask anything...">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("message");
+      const messages = document.getElementById("messages");
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      messages.innerHTML += "<p><b>You:</b> " + message + "</p>";
+      input.value = "";
+
+      messages.innerHTML += "<p>AI is thinking...</p>";
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({message})
+        });
+
+        const data = await response.json();
+        messages.innerHTML += "<p><b>NEXORA AI:</b> " +
+          (data.reply || data.error || "No response") + "</p>";
+      } catch (error) {
+        messages.innerHTML += "<p>Connection error. Please try again.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
