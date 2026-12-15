@@ -7,61 +7,96 @@
 <title>NEXORA AI</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d1b;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;text-align:center;
- background:#111b35;border-bottom:1px solid #26365b;
-}
-h1{color:#54d8ff;margin:0;font-size:29px}
-header p{color:#aabbd7}
-main{padding:20px;max-width:600px;margin:auto}
-.welcome{
- background:#142344;padding:22px;
- border-radius:18px;margin-bottom:20px;
-}
-h2{color:#62d9ff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{
- background:#142344;padding:20px 10px;
- border:1px solid #263d69;border-radius:14px;
- text-align:center;font-size:16px;
-}
-.item span{display:block;font-size:28px;margin-bottom:10px}
-button{
- background:#12bce8;color:#071321;border:0;
- padding:14px;border-radius:10px;font-weight:bold;
- width:100%;margin-top:15px;
-}
-footer{text-align:center;color:#8798b8;padding:25px}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#151d35}
+header h1{color:#00d9ff;margin:0}
+header p{color:#b8c6df}
+main{max-width:850px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.item{background:#192541;padding:22px 10px;border-radius:13px;text-align:center;cursor:pointer;border:1px solid #26385c;font-size:17px}
+.item span{display:block;font-size:30px;margin-bottom:9px}
+.item:active{background:#263c65}
+#chat{display:none;margin-top:25px}
+#messages{height:350px;overflow-y:auto;background:#151d35;padding:15px;border-radius:12px;margin:15px 0}
+input{width:75%;padding:14px;border:0;border-radius:8px}
+button{padding:14px;background:#00d9ff;color:#071020;border:0;border-radius:8px;font-weight:bold}
+.msg{padding:10px;margin:8px 0;border-radius:8px;background:#263451;overflow-wrap:anywhere}
+.back{margin-bottom:12px;background:#263451;color:white}
+footer{text-align:center;padding:25px;color:#8290aa}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-<h1>NEXORA AI</h1>
-<p>Your World of Artificial Intelligence</p>
+<h1>🚀 NEXORA AI</h1>
+<p>Your All-in-One Artificial Intelligence</p>
 </header>
+
 <main>
-<div class="welcome">
-<h2>Welcome to NEXORA AI</h2>
-<p>One platform. Unlimited possibilities.</p>
-<p>Your intelligent AI assistant is coming soon.</p>
-</div>
+<h2>Explore AI Tools</h2>
 <div class="grid">
 <div class="item" onclick="openChat()"><span>🤖</span>AI Chat</div>
-<div class="item"><span>📈</span>Crypto AI</div>
-<div class="item"><span>💹</span>Forex AI</div>
-<div class="item"><span>🎨</span>Image AI</div>
-<div class="item"><span>🎬</span>Video AI</div>
-<div class="item"><span>🧠</span>Smart AI</div>
+<div class="item" onclick="coming('Crypto AI')"><span>📈</span>Crypto AI</div>
+<div class="item" onclick="coming('Forex AI')"><span>💹</span>Forex AI</div>
+<div class="item" onclick="coming('Image AI')"><span>🎨</span>Image AI</div>
+<div class="item" onclick="coming('Video AI')"><span>🎬</span>Video AI</div>
+<div class="item" onclick="coming('Smart AI')"><span>🧠</span>Smart AI</div>
 </div>
-<button onclick="alert('NEXORA AI is starting!')">Get Started</button>
+
+<section id="chat">
+<button class="back" onclick="closeChat()">← Back Home</button>
+<h2>🤖 NEXORA AI Chat</h2>
+<div id="messages"></div>
+<input id="message" placeholder="Ask anything...">
+<button onclick="sendMessage()">Send</button>
+</section>
 </main>
+
 <footer>© 2026 NEXORA AI</footer>
-</body>
-  <script>
-function openChat() {window.location.href = "chat.html";}
+
+<script>
+function openChat(){
+document.getElementById("chat").style.display="block";
+document.getElementById("chat").scrollIntoView({behavior:"smooth"});
+}
+function closeChat(){
+document.getElementById("chat").style.display="none";
+window.scrollTo(0,0);
+}
+function coming(name){
+alert(name+" feature is coming soon!");
+}
+async function sendMessage(){
+const input=document.getElementById("message");
+const messages=document.getElementById("messages");
+const message=input.value.trim();
+if(!message)return;
+
+const user=document.createElement("div");
+user.className="msg";
+user.textContent="You: "+message;
+messages.appendChild(user);
+input.value="";
+
+const loading=document.createElement("div");
+loading.className="msg";
+loading.textContent="NEXORA AI is thinking...";
+messages.appendChild(loading);
+messages.scrollTop=messages.scrollHeight;
+
+try{
+const response=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message})
+});
+const data=await response.json();
+loading.textContent="NEXORA AI: "+(data.reply||data.error||"No response");
+}catch(error){
+loading.textContent="Connection error. Please try again.";
+}
+messages.scrollTop=messages.scrollHeight;
+}
 </script>
+</body>
 </html>
